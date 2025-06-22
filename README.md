@@ -1,12 +1,9 @@
-
-<center>
-   <img src="assets/icon.ico">
-    <h1>Journal Intime</h1>
-</center>
+![Icon](assets/icon.ico)
+# Journal Intime
 
 **Journal Intime** est une application écrite en Rust permettant de gérer vos journaux personnels de manière sécurisée. Elle utilise une interface graphique basée sur `eframe` et `egui`, et intègre des fonctionnalités de chiffrement AES-256 pour protéger vos données sensibles.
 
-![Journal Intime](Journal_Intime.png)
+## ![Journal Intime](Journal_Intime.png)
 
 ## Fonctionnalités principales :
 - **Chiffrement sécurisé** : Utilisation de `ring` pour le chiffrement des titres et contenus des journaux.
@@ -32,3 +29,12 @@
 
 ## Licence :
 Ce projet est sous licence MIT.
+
+## Hash (Sha256)
+- **src/main.rs** : 6E39694F68D9C9A74E2339DD86EE054BFC7B7AE5F277D816E326A3C96D673655
+---
+- **build.rs** : 8DFE7DC8FE0CA7F457B1E53C52F11386C1AA3922CA53362FD277F01CE7DF0174
+---
+- **Cargo.toml** : 53F1F3C24A3C14A99837760B809CBF0010C7E45C3FF716BFE9C2A2DB01349896
+
+
