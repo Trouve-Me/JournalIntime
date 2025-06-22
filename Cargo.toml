@@ -1,0 +1,15 @@
+[package]
+name = "LearnTheLanguage"
+version = "0.1.0"
+edition = "2024"
+
+build = "build.rs"
+
+[dependencies]
+eframe = "0.31.1"
+rusqlite = { version = "0.36.0", features = ["bundled", "blob"] }
+ring = "0.17.8"
+directories = "6.0.0"
+
+[build-dependencies]
+winres = "0.1"
