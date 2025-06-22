@@ -1,12 +1,13 @@
+#![windows_subsystem = "windows"]
+
 use directories::ProjectDirs;
-use eframe::egui;
+use eframe::{egui, NativeOptions};
 use eframe::egui::RichText;
 use egui::{Color32, Frame, ScrollArea, Stroke, TextEdit, Vec2};
 use ring::rand::SecureRandom;
 use ring::{aead, pbkdf2, rand};
 use rusqlite::{params, Connection, Result};
 use std::num::NonZeroU32;
-
 
 #[derive(Default)]
 struct ImportPopupState {
@@ -705,11 +706,15 @@ impl eframe::App for JournalIntimer {
 }
 
 fn main() -> eframe::Result<()> {
-    
+    let icon_data = eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon.ico"))
+        .expect("Échec du chargement d’icône");
+
+
     eframe::run_native(
         "Journal Intime",
-        eframe::NativeOptions {
+        NativeOptions {
             viewport: egui::ViewportBuilder::default()
+                .with_icon(icon_data.clone())
                 .with_inner_size([900.0, 700.0]),
             ..Default::default()
         },
@@ -761,4 +766,5 @@ fn main() -> eframe::Result<()> {
             // --- AJOUTS FIN ---
         }),
     )
+
 }
