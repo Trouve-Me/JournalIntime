@@ -35,9 +35,9 @@ jobs:
         else
           cp target/${{ matrix.target }}/release/journalintime releases/journalintime-linux
         fi
-
+    
     - name: Upload binaries for download
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: journalintime-binaries
         path: releases/
