@@ -11,43 +11,47 @@ env:
 
 jobs:
   build:
-
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            binary-name: journalintime-linux
+          - - os: windows-latest
+            target: x86_64-pc-windows-gnu
+            binary-name: journalintime-windows.exe
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            binary-name: journalintime-macos
 
     steps:
     - uses: actions/checkout@v4
-  
+    
     - name: Install Rust
       uses: actions-rs/toolchain@v1
       with:
         toolchain: stable
         override: true
-  
-    - name: Build for Linux
-      if: matrix.os == 'ubuntu-latest'
-      run: cargo build --release --target x86_64-unknown-linux-gnu
-  
-    - name: Build for Windows
-      if: matrix.os == 'windows-latest'
-      run: cargo build --release --target x86_64-pc-windows-gnu
-  
-    - name: Build for macOS
-      if: matrix.os == 'macos-latest'
-      run: cargo build --release --target x86_64-apple-darwin
-  
+        target: ${{ matrix.target }}
+
+    - name: Build
+      run: cargo build --release --target ${{ matrix.target }}
+
     - name: Copy binaries
       run: |
         mkdir -p releases
         if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
-          cp target/${{ matrix.target }}/release/journalintime.exe releases/journalintime-windows.exe
+          cp target/${{ matrix.target }}/release/journalintime.exe releases/${{ matrix.binary-name }}
         elif [[ "${{ matrix.os }}" == "macos-latest" ]]; then
-          cp target/${{ matrix.target }}/release/journalintime releases/journalintime-macos
+          cp target/${{ matrix.target }}/release/journalintime releases/${{ matrix.binary-name }}
         else
-          cp target/${{ matrix.target }}/release/journalintime releases/journalintime-linux
+          cp target/${{ matrix.target }}/release/journalintime releases/${{ matrix.binary-name }}
         fi
-  
+
     - name: Upload binaries
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
-        name: journalintime-binaries
+        name: journalintime-${{ matrix.os }}-${{ matrix.target }}
         path: releases/
