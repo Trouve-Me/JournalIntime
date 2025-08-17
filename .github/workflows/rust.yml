@@ -1,0 +1,53 @@
+name: Rust
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+  
+    - name: Install Rust
+      uses: actions-rs/toolchain@v1
+      with:
+        toolchain: stable
+        override: true
+  
+    - name: Build for Linux
+      if: matrix.os == 'ubuntu-latest'
+      run: cargo build --release --target x86_64-unknown-linux-gnu
+  
+    - name: Build for Windows
+      if: matrix.os == 'windows-latest'
+      run: cargo build --release --target x86_64-pc-windows-gnu
+  
+    - name: Build for macOS
+      if: matrix.os == 'macos-latest'
+      run: cargo build --release --target x86_64-apple-darwin
+  
+    - name: Copy binaries
+      run: |
+        mkdir -p releases
+        if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
+          cp target/${{ matrix.target }}/release/journalintime.exe releases/journalintime-windows.exe
+        elif [[ "${{ matrix.os }}" == "macos-latest" ]]; then
+          cp target/${{ matrix.target }}/release/journalintime releases/journalintime-macos
+        else
+          cp target/${{ matrix.target }}/release/journalintime releases/journalintime-linux
+        fi
+  
+    - name: Upload binaries
+      uses: actions/upload-artifact@v3
+      with:
+        name: journalintime-binaries
+        path: releases/
