@@ -22,9 +22,20 @@ jobs:
         toolchain: stable
         override: true
 
-    - name: Add windows x86_64 target
+    # Ajoute le target Linux si besoin
+    - name: Add Linux x86_64 target
+      if: matrix.target == 'x86_64-unknown-linux-gnu'
+      run: rustup target add x86_64-unknown-linux-gnu
+
+    # Ajoute le target Windows si besoin
+    - name: Add Windows x86_64 target
       if: matrix.target == 'x86_64-pc-windows-gnu'
       run: rustup target add x86_64-pc-windows-gnu
+
+    # Ajoute le target MacOS si besoin
+    - name: Add MacOS x86_64 target
+      if: matrix.target == 'x86_64-apple-darwin'
+      run: rustup target add x86_64-apple-darwin
 
     - name: Build
       run: cargo build --release --target ${{ matrix.target }}
@@ -39,7 +50,7 @@ jobs:
         else
           cp target/${{ matrix.target }}/release/journalintime releases/journalintime-linux
         fi
-    
+
     - name: Upload binaries for download
       uses: actions/upload-artifact@v4
       with:
