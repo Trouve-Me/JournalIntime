@@ -14,7 +14,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
@@ -22,6 +22,9 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-gnu
             binary-name: journalintime-windows.exe
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            binary-name: journalintime-macos
 
     steps:
     - uses: actions/checkout@v4
@@ -41,6 +44,8 @@ jobs:
         mkdir -p releases
         if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
           cp target/${{ matrix.target }}/release/journalintime.exe releases/${{ matrix.binary-name }}
+        elif [[ "${{ matrix.os }}" == "macos-latest" ]]; then
+          cp target/${{ matrix.target }}/release/journalintime releases/${{ matrix.binary-name }}
         else
           cp target/${{ matrix.target }}/release/journalintime releases/${{ matrix.binary-name }}
         fi
@@ -50,23 +55,3 @@ jobs:
       with:
         name: journalintime-${{ matrix.os }}-${{ matrix.target }}
         path: releases/
-
-  # Optionnel : ajouter une étape pour créer une release GitHub
-  release:
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
-    steps:
-      - name: Download artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-      
-      - name: Create Release
-        uses: softprops/action-gh-release@v1
-        with:
-          files: artifacts/**
-          tag_name: v${{ github.run_number }}
-          name: Release ${{ github.run_number }}
-          draft: false
-          prerelease: false
